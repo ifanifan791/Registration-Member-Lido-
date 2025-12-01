@@ -219,7 +219,7 @@ public class MapPickerActivity extends AppCompatActivity
             public boolean onZoom(ZoomEvent event) {
                 return false;
             }
-        }, 800L)); // Delayed 800ms agar tidak terlalu sering memanggil Geocoder
+        }, 800L)); 
 
         // 3. Setel lokasi awal
         if (EasyPermissions.hasPermissions(this, LOCATION_PERMS)) {
