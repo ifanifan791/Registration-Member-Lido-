@@ -43,8 +43,14 @@ dependencies {
     implementation("com.squareup.okhttp3:logging-interceptor:4.9.0")
 
     // GOOGLE MAPS DAN LOKASI
-    implementation("com.google.android.gms:play-services-maps:19.2.0")
-    implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation ("org.osmdroid:osmdroid-android:6.1.18")
+    implementation ("com.google.android.gms:play-services-location:21.3.0")
+
+    // ML Kit Text Recognition (On-device)
+    implementation ("com.google.mlkit:text-recognition:16.0.0")
+
+    // ML Kit Face Detection (On-device)
+    implementation ("com.google.mlkit:face-detection:16.1.6")
 
     // PERMISSION HANDLING
     implementation("pub.devrel:easypermissions:3.0.0")

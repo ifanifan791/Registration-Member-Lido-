@@ -1,4 +1,4 @@
-package com.example.lidoapps;
+package com.example.lidoapps.utils;
 
 import android.content.Context;
 import android.database.Cursor;

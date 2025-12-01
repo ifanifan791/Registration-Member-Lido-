@@ -5,23 +5,19 @@
     android:layout_height="match_parent"
     tools:context=".MapPickerActivity">
 
-    <!-- Fragment Peta -->
-    <fragment
-        android:id="@+id/map"
-        android:name="com.google.android.gms.maps.SupportMapFragment"
+    <org.osmdroid.views.MapView
+        android:id="@+id/map_osm"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <!-- Marker di Tengah Layar (Visual) -->
+        android:layout_height="match_parent"
+        android:layout_above="@id/btn_select_location"/> 
+        
     <ImageView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:src="@drawable/ic_map_pin" 
         android:contentDescription="Map Pin"
         android:layout_marginBottom="24dp" />
 
-    <!-- Tombol Pilih Lokasi -->
     <Button
         android:id="@+id/btn_select_location"
         android:layout_width="match_parent"
@@ -31,5 +27,18 @@
         android:backgroundTint="@color/design_default_color_primary"
         android:text="Pilih Lokasi Ini"
         android:textColor="@android:color/white" />
+
+    <Button
+        android:id="@+id/btn_sync_location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:text="Lokasi Saya"
+        android:textColor="@android:color/white"
+        android:backgroundTint="?attr/colorPrimary"
+        android:elevation="4dp"/>
 
 </RelativeLayout>
