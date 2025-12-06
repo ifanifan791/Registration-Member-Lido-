@@ -23,22 +23,35 @@ import retrofit2.Response;
 public class MainActivity extends AppCompatActivity {
 
     private EditText etUsername, etPassword;
-    private Button btnLogin, btnRegister;
+    private Button btnLogin, btnRegister, btnForgotPassword; // 1. Variabel Baru
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main); // Layout dibuat di bawah
+        setContentView(R.layout.activity_main);
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().hide();
+        }
 
         etUsername = findViewById(R.id.et_username);
         etPassword = findViewById(R.id.et_password);
         btnLogin = findViewById(R.id.btn_login);
         btnRegister = findViewById(R.id.btn_register_redirect);
+        btnForgotPassword = findViewById(R.id.btn_forgot_password); // 2. Inisialisasi
 
         // Alur Pendaftaran: Redirect ke RegistrationActivity
         btnRegister.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, RegistrationActivity.class);
+            Intent intent = new Intent(MainActivity.this, IDCardScanActivity.class);
             startActivity(intent);
+        });
+
+        // 3. Alur Lupa Password
+        btnForgotPassword.setOnClickListener(v -> {
+            Toast.makeText(MainActivity.this, "Mengarah ke halaman Lupa Password...", Toast.LENGTH_SHORT).show();
+            // Ganti baris di bawah ini dengan Intent ke ForgotPasswordActivity.class
+            // Intent intent = new Intent(MainActivity.this, ForgotPasswordActivity.class);
+            // startActivity(intent);
         });
 
         // Alur Login
@@ -110,8 +123,8 @@ public class MainActivity extends AppCompatActivity {
                     break;
             }
         } else {
-             // Jika sukses tapi tidak ada status (Asumsi sukses = active)
-             Toast.makeText(this, "Login Berhasil! Selamat datang.", Toast.LENGTH_SHORT).show();
+            // Jika sukses tapi tidak ada status (Asumsi sukses = active)
+            Toast.makeText(this, "Login Berhasil! Selamat datang.", Toast.LENGTH_SHORT).show();
         }
     }
 }

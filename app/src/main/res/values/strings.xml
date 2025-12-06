@@ -4,4 +4,7 @@
         <item>KTP</item>
         <item>SIM</item>
     </string-array>
+
+    <string name="prompt_no_account">Belum memiliki akun?</string>
+    <string name="btn_register_text">Daftar Sekarang</string>
 </resources>

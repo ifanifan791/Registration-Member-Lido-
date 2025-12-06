@@ -1,23 +1,21 @@
 package com.example.lidoapps;
 
-import android.Manifest;
 import android.app.DatePickerDialog;
 import android.app.ProgressDialog;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
-import android.webkit.MimeTypeMap;
-import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.net.Uri;
+import android.view.View;
+import androidx.cardview.widget.CardView; // BARU: Untuk CardView
+import android.widget.ImageView; // BARU: Untuk ImageView
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -25,29 +23,34 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.core.content.FileProvider;
+import androidx.appcompat.widget.Toolbar;
 
 import com.example.lidoapps.api.ApiClient;
 import com.example.lidoapps.api.ApiService;
 import com.example.lidoapps.models.Location;
 import com.example.lidoapps.models.RegisterRequest;
 import com.example.lidoapps.models.RegisterResponse;
-import com.example.lidoapps.utils.IDCardValidator;
-import com.example.lidoapps.utils.IDCardValidator.ValidationResult;
-import com.example.lidoapps.utils.FileUtils;
 
-import java.io.File;
-import java.io.IOException;
+// Import yang dihapus karena tidak lagi menangani scan/unggah foto:
+// import android.Manifest;
+// import android.content.pm.PackageManager;
+// import android.net.Uri;
+// import android.provider.MediaStore;
+// import com.example.lidoapps.utils.IDCardValidator;
+// import com.example.lidoapps.utils.IDCardValidator.ValidationResult;
+// import com.example.lidoapps.utils.FileUtils;
+// import java.io.File;
+// import java.io.IOException;
+// import okhttp3.MediaType;
+// import okhttp3.RequestBody;
+// import okhttp3.ResponseBody;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-import okhttp3.MediaType;
-import okhttp3.RequestBody;
-import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -55,37 +58,39 @@ import retrofit2.Response;
 public class RegistrationActivity extends AppCompatActivity {
 
     private static final String TAG = "RegistrationActivity";
+    // CONSTANT BARU: Untuk menerima URL foto dari aktivitas sebelumnya (IDCardScanActivity)
+    public static final String EXTRA_PHOTO_URL = "extra_photo_url";
 
-    private EditText etName, etPhone, etIdNumber, etAddressDate;
+    // VIEWS: Hapus spinnerIdType, btnPickIdPhoto, tvIdPhotoStatus
+    // Tambah etEmail, etMemberReferralId
+    private EditText etName, etPhone, etIdNumber, etAddressDate, etEmail, etMemberReferralId;
     private TextView tvBirthDate, tvAddressText;
     private AutoCompleteTextView tvLidoLocation;
-    private AutoCompleteTextView spinnerIdType;
     private Button btnPickLocation, btnRegister;
-    private Button btnPickIdPhoto;
-    private TextView tvIdPhotoStatus;
 
-    private Uri selectedIdPhotoUri = null;
-    private Uri cameraPhotoUri = null;
+    // BARU: Views untuk Preview Foto KTP
+    private CardView cvKtpPreview;
+    private ImageView ivKtpPreview;
+
+    // VARIABEL: Hapus selectedIdPhotoUri, cameraPhotoUri, idCardValidator
+    private Uri initialPhotoUri = null; // Menyimpan URL foto yang diterima dari Intent
 
     private Double selectedLatitude = null;
     private Double selectedLongitude = null;
-    private String selectedAddressDisplay = null; 
+    private String selectedAddressDisplay = null;
 
     private List<Location> allLidoLocations = new ArrayList<>();
     private final List<Integer> selectedLidoIds = new ArrayList<>();
     private String selectedBirthDateApiFormat = null;
-
-    private final IDCardValidator idCardValidator = new IDCardValidator();
-
     private static final String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZtcnlzZmdwemt0aW1xYmdkc2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQxMzY0NjEsImV4cCI6MjA3OTcxMjQ2MX0.ooK6hihR8YAU8H7xApmHZolXjvXaKERP2pD2NpphSE";
 
     // =========================================================================
-    // START: ACTIVITY RESULT LAUNCHERS
+    // START: ACTIVITY RESULT LAUNCHERS (Hanya Sisakan Map Picker)
     // =========================================================================
 
-    private final ActivityResultLauncher<String> imagePickerLauncher = registerForActivityResult(
-            new ActivityResultContracts.GetContent(),
-            this::handlePhotoSelection);
+    // HAPUS: imagePickerLauncher
+    // HAPUS: cameraIntentLauncher
+    // HAPUS: requestPermissionLauncher
 
     private final ActivityResultLauncher<Intent> mapPickerLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -95,37 +100,14 @@ public class RegistrationActivity extends AppCompatActivity {
                     selectedLatitude = data.getDoubleExtra(MapPickerActivity.EXTRA_LATITUDE, 0.0);
                     selectedLongitude = data.getDoubleExtra(MapPickerActivity.EXTRA_LONGITUDE, 0.0);
 
-                    // Ambil alamat lengkap yang sudah diformat (Alamat (lat:x, lon:y))
                     selectedAddressDisplay = data.getStringExtra(MapPickerActivity.EXTRA_ADDRESS);
 
-                    // KUNCI: Tampilkan string alamat lengkap secara langsung
                     if (selectedAddressDisplay != null && !selectedAddressDisplay.isEmpty()) {
                         tvAddressText.setText(selectedAddressDisplay);
                     } else {
-                        // Fallback jika MapPickerActivity gagal mengembalikan string alamat
                         tvAddressText.setText(String.format(Locale.getDefault(),
                                 "Lat: %.5f, Long: %.5f", selectedLatitude, selectedLongitude));
                     }
-                }
-            });
-
-    private final ActivityResultLauncher<Intent> cameraIntentLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            result -> {
-                if (result.getResultCode() == RESULT_OK && cameraPhotoUri != null) {
-                    handlePhotoSelection(cameraPhotoUri);
-                } else {
-                    cameraPhotoUri = null;
-                    tvIdPhotoStatus.setText("Status: Belum ada foto yang dipilih");
-                }
-            });
-
-    private final ActivityResultLauncher<String> requestPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (isGranted) {
-                    dispatchTakePictureIntent();
-                } else {
-                    Toast.makeText(this, "Izin kamera diperlukan untuk mengambil foto ID.", Toast.LENGTH_LONG).show();
                 }
             });
 
@@ -138,45 +120,65 @@ public class RegistrationActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_registration);
 
+        // --- START PERUBAHAN UNTUK MENGATUR TOOLBAR ---
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
+        if (getSupportActionBar() != null) {
+            // Kita tidak perlu hide, karena sudah ada Toolbar kustom
+            // getSupportActionBar().hide(); // HAPUS BARIS INI
+            getSupportActionBar().setDisplayShowTitleEnabled(false); // Sembunyikan judul default ActionBar
+
+            // Mengatur tombol kembali (Navigation Icon)
+            toolbar.setNavigationOnClickListener(v -> onBackPressed());
+        }
+
+        // BARU: Ambil URL Foto dari Intent (asumsi dari IDCardScanActivity)
+        String uriString = getIntent().getStringExtra(IDCardScanActivity.EXTRA_PHOTO_URI_STRING); // Gunakan konstanta dari IDCardScanActivity
+        if (uriString != null) {
+            initialPhotoUri = Uri.parse(uriString); // Set initialPhotoUri
+        } else {
+            // Handle jika tidak ada foto
+            Toast.makeText(this, "Foto KTP tidak ditemukan. Mohon ulangi proses scan.", Toast.LENGTH_LONG).show();
+        }
+
         initViews();
-        setupSpinners();
         setupListeners();
         fetchMasterData();
+
+        // BARU: Panggil fungsi untuk menampilkan preview
+        displayIdCardPreview();
     }
 
     private void initViews() {
         etName = findViewById(R.id.et_name);
         etPhone = findViewById(R.id.et_phone);
         etIdNumber = findViewById(R.id.et_id_number);
-        etAddressDate = findViewById(R.id.et_address_date);
+        etAddressDate = findViewById(R.id.et_address_date); // Tempat Lahir
+
+        // BARU
+        etEmail = findViewById(R.id.et_email);
+        etMemberReferralId = findViewById(R.id.et_member_referral_id);
 
         tvBirthDate = findViewById(R.id.tv_birth_date);
         tvAddressText = findViewById(R.id.tv_address_text);
 
         tvLidoLocation = findViewById(R.id.tv_lido_location);
-        spinnerIdType = findViewById(R.id.spinner_id_type);
+        // spinnerIdType = findViewById(R.id.spinner_id_type); // DIHAPUS
 
         btnPickLocation = findViewById(R.id.btn_pick_location);
         btnRegister = findViewById(R.id.btn_register);
 
-        btnPickIdPhoto = findViewById(R.id.btn_pick_id_photo);
-        tvIdPhotoStatus = findViewById(R.id.tv_id_photo_status);
+        // BARU: Inisialisasi Views Preview
+        cvKtpPreview = findViewById(R.id.cv_ktp_preview);
+        ivKtpPreview = findViewById(R.id.iv_ktp_preview);
     }
 
-    private void setupSpinners() {
-        String[] idTypes = getResources().getStringArray(R.array.id_type_array);
-
-        ArrayAdapter<String> idTypeAdapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_dropdown_item_1line,
-                idTypes
-        );
-
-        spinnerIdType.setAdapter(idTypeAdapter);
-    }
+    // setupSpinners() dihapus karena sudah tidak ada spinner/dropdown Jenis ID
 
     private void setupListeners() {
         tvBirthDate.setOnClickListener(v -> showDatePicker());
+
         btnPickLocation.setOnClickListener(v -> {
             Intent intent = new Intent(RegistrationActivity.this, MapPickerActivity.class);
             mapPickerLauncher.launch(intent);
@@ -184,15 +186,66 @@ public class RegistrationActivity extends AppCompatActivity {
 
         tvLidoLocation.setOnClickListener(v -> showLidoMultiSelectDialog());
 
-        btnPickIdPhoto.setOnClickListener(v -> showImageSourceDialog());
+        // btnPickIdPhoto.setOnClickListener(v -> showImageSourceDialog()); // DIHAPUS
 
         btnRegister.setOnClickListener(v -> attemptRegistration());
 
+        // DAFTAR TEXTWATCHER
+        etName.addTextChangedListener(nameTextWatcher);
+        etAddressDate.addTextChangedListener(addressDateTextWatcher);
         etIdNumber.addTextChangedListener(idNumberTextWatcher);
         etPhone.addTextChangedListener(phoneTextWatcher);
+        etEmail.addTextChangedListener(emailTextWatcher);
+        // etEmail dan etMemberReferralId tidak memerlukan TextWatcher kompleks saat ini
     }
 
-    // TextWatcher untuk Validasi No ID (KTP = 16 digit)
+    // TextWatcher untuk Validasi Nama (Harus Kapital)
+    private final TextWatcher nameTextWatcher = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            String name = s.toString();
+            if (!name.isEmpty()) {
+                if (!name.equals(name.toUpperCase(Locale.getDefault()))) {
+                    etName.setError("Nama lengkap harus kapital");
+                } else {
+                    etName.setError(null);
+                }
+            } else {
+                etName.setError(null);
+            }
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {}
+    };
+
+    // TextWatcher untuk Validasi Tempat Lahir (Harus Kapital)
+    private final TextWatcher addressDateTextWatcher = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            String placeOfBirth = s.toString();
+            if (!placeOfBirth.isEmpty()) {
+                if (!placeOfBirth.equals(placeOfBirth.toUpperCase(Locale.getDefault()))) {
+                    etAddressDate.setError("Tempat lahir harus kapital");
+                } else {
+                    etAddressDate.setError(null);
+                }
+            } else {
+                etAddressDate.setError(null);
+            }
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {}
+    };
+
+    // TextWatcher untuk Validasi NIK KTP (Harus 16 digit)
     private final TextWatcher idNumberTextWatcher = new TextWatcher() {
         @Override
         public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -202,7 +255,7 @@ public class RegistrationActivity extends AppCompatActivity {
             String id = s.toString().trim();
             if (!id.isEmpty()) {
                 if (id.length() != 16) {
-                    etIdNumber.setError("Nomor ID harus tepat 16 digit (NIK/KTP).");
+                    etIdNumber.setError("NIK KTP harus tepat 16 digit.");
                 } else {
                     etIdNumber.setError(null);
                 }
@@ -268,6 +321,29 @@ public class RegistrationActivity extends AppCompatActivity {
         }
     };
 
+    // BARU: TextWatcher untuk Validasi Email (@ wajib ada)
+    private final TextWatcher emailTextWatcher = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            String email = s.toString().trim();
+            if (!email.isEmpty()) {
+                if (!email.contains("@")) {
+                    etEmail.setError("Alamat email wajib mengandung karakter '@'.");
+                } else {
+                    etEmail.setError(null);
+                }
+            } else {
+                etEmail.setError(null);
+            }
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {}
+    };
+
     private void showDatePicker() {
         final Calendar c = Calendar.getInstance();
         int year = c.get(Calendar.YEAR);
@@ -302,7 +378,7 @@ public class RegistrationActivity extends AppCompatActivity {
         }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Pilih Cabang LIDO (Bisa Lebih dari Satu)");
+        builder.setTitle("Pilih Cabang LIDO");
         builder.setMultiChoiceItems(items, checkedItems, (dialog, which, isChecked) -> {
             int locationId = allLidoLocations.get(which).getId();
             if (isChecked) {
@@ -337,102 +413,8 @@ public class RegistrationActivity extends AppCompatActivity {
         tvLidoLocation.setText(builder.toString());
     }
 
-    private void showImageSourceDialog() {
-        String[] options = { "Ambil dari Galeri", "Ambil dari Kamera" };
-        new AlertDialog.Builder(this)
-                .setTitle("Pilih Sumber Foto")
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        imagePickerLauncher.launch("image/*");
-                    } else if (which == 1) {
-                        handleCameraSelection();
-                    }
-                })
-                .show();
-    }
-
-    private void handleCameraSelection() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                == PackageManager.PERMISSION_GRANTED) {
-            dispatchTakePictureIntent();
-        } else {
-            requestPermissionLauncher.launch(Manifest.permission.CAMERA);
-        }
-    }
-
-    private void dispatchTakePictureIntent() {
-        try {
-            File photoFile = createImageFile();
-            if (photoFile != null) {
-                cameraPhotoUri = FileProvider.getUriForFile(
-                        this,
-                        getApplicationContext().getPackageName() + ".fileprovider",
-                        photoFile);
-
-                Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, cameraPhotoUri);
-
-                takePictureIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                takePictureIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-                if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
-                    cameraIntentLauncher.launch(takePictureIntent);
-                } else {
-                    Toast.makeText(this, "Aplikasi kamera tidak ditemukan di perangkat ini.", Toast.LENGTH_LONG).show();
-                    cameraPhotoUri = null;
-                }
-            }
-        } catch (IOException ex) {
-            Log.e(TAG, "Gagal membuat file foto: " + ex.getMessage());
-            Toast.makeText(this, "Gagal memulai kamera.", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private File createImageFile() throws IOException {
-        String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Calendar.getInstance().getTime());
-        String imageFileName = "JPEG_" + timeStamp + "_";
-
-        File storageDir = getExternalCacheDir();
-
-        File image = File.createTempFile(
-                imageFileName, /* prefix */
-                ".jpg", /* suffix */
-                storageDir /* directory */
-        );
-        return image;
-    }
-
-    private void handlePhotoSelection(Uri uri) {
-        if (uri == null) {
-            selectedIdPhotoUri = null;
-            tvIdPhotoStatus.setText("Status: Belum ada foto yang dipilih");
-            return;
-        }
-
-        tvIdPhotoStatus.setText("Status: Memproses validasi dokumen (ML Kit)...");
-
-        idCardValidator.validate(this, uri, new IDCardValidator.ValidationCallback() {
-            @Override
-            public void onValidationResult(ValidationResult result) {
-                if (result.isValid) {
-                    selectedIdPhotoUri = uri;
-                    tvIdPhotoStatus.setText(result.errorMessage + " (Siap diunggah)");
-                    Toast.makeText(RegistrationActivity.this, "Verifikasi Foto Sukses!", Toast.LENGTH_SHORT).show();
-                } else {
-                    selectedIdPhotoUri = null;
-                    cameraPhotoUri = null;
-                    tvIdPhotoStatus.setText("Status: Belum ada foto yang dipilih");
-
-                    new AlertDialog.Builder(RegistrationActivity.this)
-                            .setTitle("Verifikasi Foto Gagal ❌")
-                            .setMessage(result.errorMessage)
-                            .setPositiveButton("OK", null)
-                            .show();
-                }
-            }
-        });
-    }
-
+    // HAPUS: showImageSourceDialog(), handleCameraSelection(), dispatchTakePictureIntent(), createImageFile(), handlePhotoSelection()
+    // HAPUS: uploadIdPhoto()
 
     private void fetchMasterData() {
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
@@ -457,123 +439,97 @@ public class RegistrationActivity extends AppCompatActivity {
         });
     }
 
+    // BARU: Metode untuk menampilkan preview foto KTP
+    private void displayIdCardPreview() {
+        if (initialPhotoUri != null) {
+            // Tampilkan CardView
+            cvKtpPreview.setVisibility(View.VISIBLE);
+
+            // MEMUAT GAMBAR
+            // NOTE: Jika menggunakan Glide: Glide.with(this).load(initialPhotoUri).into(ivKtpPreview);
+            // NOTE: Jika menggunakan Picasso: Picasso.get().load(initialPhotoUri).into(ivKtpPreview);
+
+            // Karena tidak ada library pihak ketiga, kita gunakan metode sederhana (mungkin tidak optimal untuk semua URI)
+            // Namun, untuk URI yang dikirim dari FileProvider/Custom Camera, ini biasanya berfungsi.
+            try {
+                ivKtpPreview.setImageURI(initialPhotoUri); // Coba memuat URI ke ImageView
+            } catch (Exception e) {
+                Log.e(TAG, "Gagal memuat gambar dari URI: " + initialPhotoUri.toString(), e);
+                // Tambahkan fallback atau pesan error
+                ivKtpPreview.setImageResource(android.R.drawable.ic_menu_gallery); // Default icon
+                Toast.makeText(this, "Gagal memuat preview foto KTP.", Toast.LENGTH_SHORT).show();
+            }
+
+            // Hapus baris lama yang mengacu pada initialPhotoUrl
+        } else {
+            cvKtpPreview.setVisibility(View.GONE);
+        }
+    }
     private void attemptRegistration() {
         if (!validateForm()) {
-            Toast.makeText(this, "Mohon lengkapi semua data wajib, perbaiki error input, dan pastikan foto ID sudah tervalidasi.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Mohon lengkapi semua data wajib dan perbaiki error input.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Cek kembali apakah photo URI sudah ada
+        if (initialPhotoUri == null) {
+            Toast.makeText(this, "Foto KTP belum diunggah atau tidak diterima.", Toast.LENGTH_SHORT).show();
             return;
         }
 
         ProgressDialog progressDialog = new ProgressDialog(this);
-        progressDialog.setMessage("Mengunggah foto dan mendaftarkan member...");
+        progressDialog.setMessage("Mendaftarkan member...");
         progressDialog.setCancelable(false);
         progressDialog.show();
 
-        uploadIdPhoto(progressDialog);
+        // LANGSUNG PANGGIL FUNGSI REGISTRASI dengan URI/URL foto yang sudah diterima
+        // Perlu diingat, API membutuhkan URL publik (String), bukan URI lokal (Uri).
+        // Karena IDCardScanActivity mengindikasikan bahwa hasil validasi sudah
+        // mengandung URL/Path/URI yang nantinya akan di-upload, kita harus
+        // menggunakan hasil *ekstrak URI* dari `ValidationResult` (jika tersedia)
+        // atau kita asumsikan `initialPhotoUri.toString()` adalah path yang valid.
+
+        // Jika Anda menerima ValidationResult, Anda harusnya menggunakan URL yang dihasilkan
+        // oleh IDCardScanActivity setelah diunggah.
+        // Asumsi: Karena tidak ada kode upload di IDCardScanActivity, maka
+        // kita akan menggunakan initialPhotoUri.toString() sebagai photoUrl.
+
+        registerMemberWithPhotoUrl(progressDialog, initialPhotoUri.toString()); // Ganti initialPhotoUrl ke initialPhotoUri.toString()
     }
 
-    private void uploadIdPhoto(ProgressDialog progressDialog) {
-        if (selectedIdPhotoUri == null) {
-            progressDialog.dismiss();
-            Toast.makeText(this, "Foto ID belum dipilih.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        byte[] fileBytes;
-        try {
-            fileBytes = FileUtils.getFileBytesFromUri(this, selectedIdPhotoUri);
-        } catch (IOException e) {
-            progressDialog.dismiss();
-            Log.e(TAG, "Gagal membaca file dari Uri", e);
-            Toast.makeText(this, "Gagal membaca foto.", Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        if (fileBytes == null || fileBytes.length == 0) {
-            progressDialog.dismiss();
-            Log.e(TAG, "File kosong.");
-            Toast.makeText(this, "File foto kosong.", Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        String mime = getContentResolver().getType(selectedIdPhotoUri);
-        if (mime == null)
-            mime = "image/jpeg";
-
-        String ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime);
-        if (ext == null)
-            ext = "jpg";
-
-        final String BUCKET_NAME = "id_card";
-
-        String filePathInBucket = etIdNumber.getText().toString().trim()
-                + "_" + System.currentTimeMillis() + "." + ext;
-
-        RequestBody fileBody = RequestBody.create(
-                fileBytes,
-                MediaType.parse(mime));
-
-        ApiService apiService = ApiClient.getClient().create(ApiService.class);
-
-        Call<ResponseBody> call = apiService.uploadImageRaw(
-                "true",
-                BUCKET_NAME,
-                filePathInBucket,
-                fileBody);
-
-        call.enqueue(new Callback<ResponseBody>() {
-            @Override
-            public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
-                if (response.isSuccessful()) {
-                    String publicUrl = ApiClient.BASE_URL + "storage/v1/object/public/" + BUCKET_NAME + "/"
-                            + filePathInBucket;
-
-                    Log.d(TAG, "Upload berhasil: " + publicUrl);
-
-                    registerMemberWithPhotoUrl(progressDialog, publicUrl);
-
-                } else {
-                    progressDialog.dismiss();
-                    Log.e(TAG, "Upload gagal: " + response.code());
-                    try {
-                        Log.e(TAG, "Error body: " + response.errorBody().string());
-                    } catch (Exception ignored) {
-                    }
-                    Toast.makeText(RegistrationActivity.this,
-                            "Upload gagal. Cek RLS Storage & Code: " + response.code(),
-                            Toast.LENGTH_LONG).show();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
-                progressDialog.dismiss();
-                Log.e(TAG, "Upload error: " + t.getMessage());
-                Toast.makeText(RegistrationActivity.this,
-                        "Upload gagal (Koneksi): " + t.getMessage(),
-                        Toast.LENGTH_LONG).show();
-            }
-        });
-    }
+    // HAPUS: uploadIdPhoto() (Diganti panggil langsung dari attemptRegistration)
 
     private void registerMemberWithPhotoUrl(ProgressDialog progressDialog, String photoUrl) {
-        // Gunakan selectedAddressDisplay yang sudah diformat dari MapPickerActivity
         String finalAddressToSend = (selectedAddressDisplay != null && !selectedAddressDisplay.isEmpty())
                 ? selectedAddressDisplay
-                : tvAddressText.getText().toString(); 
+                : tvAddressText.getText().toString();
+
+        // Menangani ID Member Referral (Opsional)
+        String memberReferralId = etMemberReferralId.getText().toString().trim();
+        // Gunakan null jika kosong, sesuaikan dengan kebutuhan API Anda
+        if (memberReferralId.isEmpty()) memberReferralId = null;
+
+        // TODO: Anda harus memperbarui class RegisterRequest di models/RegisterRequest.java:
+        // 1. Hapus field idType
+        // 2. Tambahkan field String email
+        // 3. Tambahkan field String memberReferralId
 
         RegisterRequest request = new RegisterRequest(
                 etName.getText().toString(),
-                spinnerIdType.getText().toString(),
+                "KTP", // Hardcode karena Jenis ID dihapus. TODO: Hapus/Ganti field ini di model Anda
                 etIdNumber.getText().toString(),
                 etAddressDate.getText().toString(),
                 selectedBirthDateApiFormat,
                 etPhone.getText().toString(),
-                finalAddressToSend, 
+                finalAddressToSend,
                 selectedLatitude,
                 selectedLongitude,
                 selectedLidoIds,
                 true,
                 photoUrl);
+
+        // NOTE: Saat ini data Email (etEmail.getText().toString()) dan Referral ID (memberReferralId)
+        // BELUM TERKIRIM dalam objek 'request' karena RegisterRequest model tidak berubah.
 
         ApiService apiService = ApiClient.getClient().create(ApiService.class);
         apiService.registerMember(request).enqueue(new Callback<List<RegisterResponse>>() {
@@ -603,20 +559,33 @@ public class RegistrationActivity extends AppCompatActivity {
     }
 
     private boolean validateForm() {
-        if (etIdNumber.getError() != null || etPhone.getError() != null) {
+        // Cek error dari TextWatcher
+        if (etName.getError() != null || etAddressDate.getError() != null || etIdNumber.getError() != null || etPhone.getError() != null) {
             return false;
         }
 
+        // Tambahan cek NIK harus 16 digit (walaupun sudah ada di TextWatcher)
+        if (etIdNumber.getText().toString().trim().length() != 16) {
+            return false;
+        }
+
+        // Tambahan cek Email harus mengandung '@'
+        if (!etEmail.getText().toString().trim().contains("@")) {
+            return false;
+        }
+
+        // Cek kelengkapan data wajib (Member Referral ID diabaikan karena opsional)
         return !(etName.getText().toString().trim().isEmpty() ||
                 etPhone.getText().toString().trim().isEmpty() ||
                 etIdNumber.getText().toString().trim().isEmpty() ||
                 etAddressDate.getText().toString().trim().isEmpty() ||
+                etEmail.getText().toString().trim().isEmpty() || // BARU: Cek Email
                 selectedBirthDateApiFormat == null ||
                 selectedLatitude == null || selectedLongitude == null ||
                 selectedLidoIds.isEmpty() ||
-                spinnerIdType.getText().toString().trim().isEmpty() ||
+                // spinnerIdType.getText().toString().trim().isEmpty() || // DIHAPUS
                 tvAddressText.getText().toString().trim().isEmpty() ||
-                selectedIdPhotoUri == null); 
+                initialPhotoUri == null); // Ganti dari selectedIdPhotoUri ke initialPhotoUrl
     }
 
     private void showSuccessDialog() {

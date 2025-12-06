@@ -87,14 +87,12 @@ public class MapPickerActivity extends AppCompatActivity
             if (mMap != null) {
                 GeoPoint centerGeoPoint = (GeoPoint) mMap.getMapCenter();
 
-                // KUNCI PERBAIKAN: Dapatkan alamat yang sudah diformat penuh
                 String fullAddress = getAddressFromLocation(centerGeoPoint.getLatitude(), centerGeoPoint.getLongitude());
 
                 Intent resultIntent = new Intent();
                 resultIntent.putExtra(EXTRA_LATITUDE, centerGeoPoint.getLatitude());
                 resultIntent.putExtra(EXTRA_LONGITUDE, centerGeoPoint.getLongitude());
 
-                // Kirim alamat yang sudah diformat penuh
                 resultIntent.putExtra(EXTRA_ADDRESS, fullAddress);
 
                 setResult(RESULT_OK, resultIntent);
@@ -117,7 +115,7 @@ public class MapPickerActivity extends AppCompatActivity
 
     /**
      * Mengkonversi Lat/Lon menjadi string alamat yang diformat
-     * (e.g., pare,danupayan,bulu,temanggung,jawa tengah,indonesia (lat:x, lon:y))
+     * (e.g., jakarta selatan,Jakarta,bulu,temanggung,jawa tengah,indonesia (lat:x, lon:y))
      */
     private String getAddressFromLocation(double latitude, double longitude) {
         // Gunakan Locale Indonesia untuk hasil alamat yang lebih relevan
@@ -234,9 +232,6 @@ public class MapPickerActivity extends AppCompatActivity
         mMap.invalidate();
     }
     
-    // ... (getDeviceLocation, onResume, onPause, Permission Handling tetap sama) ...
-    // ... (Semua metode di bawah ini tetap sama seperti di kode Anda sebelumnya) ...
-
     private void getDeviceLocation() {
         try {
             fusedLocationClient.getLastLocation().addOnCompleteListener(task -> {
@@ -284,12 +279,6 @@ public class MapPickerActivity extends AppCompatActivity
                     LOCATION_PERMISSION_REQUEST_CODE,
                     LOCATION_PERMS);
         }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        EasyPermissions.onRequestPermissionsResult(requestCode, permissions, grantResults, this);
     }
 
     @Override

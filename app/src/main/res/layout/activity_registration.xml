@@ -1,21 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black"
-    tools:context=".RegistrationActivity">
+    android:background="@android:color/white" tools:context=".RegistrationActivity">
 
-    <com.google.android.material.appbar.MaterialToolbar
+    <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:title="Pendaftaran Member Baru LIDO"
-        app:titleTextAppearance="@style/TextAppearance.MaterialComponents.Headline6"
-        android:background="#121212"  android:elevation="4dp"
-        app:titleTextColor="@android:color/white" />
+        android:layout_height="?attr/actionBarSize"
+        android:background="@android:color/white"
+        android:elevation="4dp"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:contentInsetStart="0dp"
+        app:contentInsetLeft="0dp"
+        app:contentInsetStartWithNavigation="0dp">
+
+        <TextView
+            android:id="@+id/toolbar_title"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:text="Daftar"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:paddingStart="0dp" />
+    </androidx.appcompat.widget.Toolbar>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -27,262 +39,274 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingTop="16dp"
-            android:paddingBottom="100dp">
+            android:paddingHorizontal="24dp">
 
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                app:cardCornerRadius="12dp"
-                app:cardBackgroundColor="#1E1E1E"  app:strokeColor="#3C3C3C"
-                app:strokeWidth="1dp">
-
+                android:orientation="horizontal"
+                android:gravity="center_horizontal"
+                android:layout_marginBottom="32dp"
+                android:layout_marginTop="16dp">
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="24dp">
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Data Diri Anggota"
-                        android:layout_marginBottom="20dp"
-                        android:textColor="?attr/colorPrimary"
-                        style="@style/TextAppearance.MaterialComponents.Headline6"/>
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="Nama Lengkap"
-                        android:layout_marginBottom="16dp">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/et_name"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="textPersonName"
-                            android:textColor="@android:color/white" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="Nomor HP (WhatsApp)"
-                        app:startIconDrawable="@drawable/ic_phone"
-                        android:layout_marginBottom="16dp">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/et_phone"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="phone"
-                            android:textColor="@android:color/white" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginBottom="16dp">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint="Tempat Lahir"
-                            android:layout_marginEnd="8dp">
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/et_address_date"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="textCapWords"
-                                android:textColor="@android:color/white" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint="Tanggal Lahir"
-                            app:endIconDrawable="@drawable/ic_calendar"
-                            app:endIconMode="custom">
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/tv_birth_date"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Pilih Tanggal"
-                                android:inputType="none"
-                                android:clickable="true"
-                                android:focusable="false"
-                                android:cursorVisible="false"
-                                android:textColor="@android:color/white"/>
-                        </com.google.android.material.textfield.TextInputLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:hint="Jenis ID"
-                            android:layout_marginEnd="8dp">
-                            <AutoCompleteTextView
-                                android:id="@+id/spinner_id_type"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="none"
-                                android:textColor="@android:color/white"
-                                tools:listitem="@android:layout/simple_dropdown_item_1line"/>
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="2"
-                            android:hint="Nomor ID">
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/et_id_number"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="number"
-                                android:textColor="@android:color/white" />
-                        </com.google.android.material.textfield.TextInputLayout>
-                    </LinearLayout>
+                        android:text="1. Scan KTP"
+                        android:textSize="16sp"
+                        android:textColor="@android:color/darker_gray" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=" — "
+                    android:textSize="16sp"
+                    android:textColor="@android:color/darker_gray"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"/>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:text="2"
+                        android:textSize="14sp"
+                        android:textColor="@android:color/white"
+                        android:background="@drawable/bg_circle_active"
+                        android:gravity="center"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text=" Biodata"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="#55B8A6" />
+                </LinearLayout>
+            </LinearLayout>
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cv_ktp_preview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardCornerRadius="12dp"
-                app:cardBackgroundColor="#1E1E1E"
-                app:strokeColor="#3C3C3C"
-                app:strokeWidth="1dp">
+                android:visibility="gone" app:cardCornerRadius="8dp"
+                app:cardElevation="4dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="24dp">
+                    android:padding="8dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Lokasi Pendaftaran"
-                        android:layout_marginBottom="20dp"
-                        android:textColor="?attr/colorPrimary"
-                        style="@style/TextAppearance.MaterialComponents.Headline6"/>
+                        android:text="Foto KTP Berhasil Divalidasi:"
+                        android:textStyle="bold"
+                        android:textColor="#55B8A6"
+                        android:layout_marginBottom="8dp"/>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_pick_location"
+                    <ImageView
+                        android:id="@+id/iv_ktp_preview"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Pilih Lokasi di Peta"
-                        android:layout_marginBottom="8dp"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                        app:icon="@drawable/ic_location_on"
-                        app:iconSize="24dp"
-                        app:iconPadding="8dp"
-                        android:paddingVertical="12dp"
-                        android:textSize="16sp"/>
+                        android:layout_height="180dp"
+                        android:scaleType="centerCrop"
+                        tools:src="@tools:sample/backgrounds/scenic"
+                        android:background="@android:color/black"/>
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Biodata"
+                android:layout_marginBottom="15dp" android:textColor="?attr/colorPrimary"
+                style="@style/TextAppearance.MaterialComponents.Headline6" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Nama Lengkap"
+                android:layout_marginBottom="24dp"> <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPersonName|textCapWords"
+                />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Nomor HP (WhatsApp)"
+                app:startIconDrawable="@drawable/ic_phone"
+                android:layout_marginBottom="24dp"> <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_phone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="phone"
+                />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="24dp"> <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Tempat Lahir"
+                android:layout_marginEnd="8dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_address_date"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapWords"
+                    />
+            </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="Tanggal Lahir"
+                    app:endIconDrawable="@drawable/ic_calendar"
+                    app:endIconMode="custom">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/tv_birth_date"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Alamat Lengkap &amp; Koordinat"  android:layout_marginBottom="16dp"
-                        app:helperText="Tap tombol di atas untuk memilih lokasi">  <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/tv_address_text"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="0.0000, 0.0000 (Tap Pilih Lokasi)"
+                        android:text="Pilih Tanggal"
                         android:inputType="none"
-                        android:lines="3"
-                        android:minLines="3"
-                        android:maxLines="5"
-                        android:gravity="top" android:clickable="true"
+                        android:clickable="true"
                         android:focusable="false"
                         android:cursorVisible="false"
-                        android:textColor="@android:color/white"/>
-                    </com.google.android.material.textfield.TextInputLayout>
+                        />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="Cabang LIDO Terdekat">
-                        <AutoCompleteTextView
-                            android:id="@+id/tv_lido_location"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Pilih Cabang LIDO..."
-                            android:inputType="none"
-                            android:textColor="@android:color/white"
-                            tools:listitem="@android:layout/simple_dropdown_item_1line"/>
-                    </com.google.android.material.textfield.TextInputLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-
-            <com.google.android.material.card.MaterialCardView
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardBackgroundColor="#1E1E1E"
-                app:strokeColor="#3C3C3C"
-                app:strokeWidth="1dp">
+                android:hint="Email"
+                android:layout_marginBottom="24dp"> <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textEmailAddress"
+                />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                <LinearLayout
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="NIK KTP"
+                android:layout_marginBottom="24dp"> <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_id_number"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="16"
+                />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="ID Member Referral (Opsional)"
+                app:helperText="Kosongkan jika tidak ada ID Member yang mereferensikan"
+                android:layout_marginBottom="24dp"> <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_member_referral_id"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapCharacters"
+                />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lokasi Pendaftaran"
+                android:layout_marginBottom="15dp" android:textColor="?attr/colorPrimary"
+                style="@style/TextAppearance.MaterialComponents.Headline6" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_pick_location"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Pilih Lokasi di Peta"
+                android:layout_marginBottom="8dp" style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                app:icon="@drawable/ic_location_on"
+                app:iconSize="24dp"
+                app:iconPadding="8dp"
+                android:paddingVertical="12dp"
+                android:textSize="16sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Alamat Lengkap &amp; Koordinat" android:layout_marginBottom="15dp" app:helperText="Tap tombol di atas untuk memilih lokasi">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/tv_address_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="24dp">
+                    android:text="0.0000, 0.0000 (Tap Pilih Lokasi)"
+                    android:inputType="none"
+                    android:lines="3"
+                    android:minLines="3"
+                    android:maxLines="5"
+                    android:gravity="top" android:clickable="true"
+                    android:focusable="false"
+                    android:cursorVisible="false"
+                    />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Dokumen Pendukung"
-                        android:layout_marginBottom="20dp"
-                        android:textColor="?attr/colorPrimary"
-                        style="@style/TextAppearance.MaterialComponents.Headline6"/>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:hint="Alamat Sesuai KTP"
+                android:layout_marginBottom="24dp"> <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_address"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapWords"
+                />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_pick_id_photo"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Unggah Foto KTP/SIM"
-                        android:layout_marginBottom="8dp"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                        app:icon="@drawable/ic_upload"
-                        app:iconSize="24dp"
-                        app:iconPadding="8dp"
-                        android:paddingVertical="12dp"
-                        android:textSize="16sp"/>
-
-                    <TextView
-                        android:id="@+id/tv_id_photo_status"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingVertical="8dp"
-                        android:text="Status: Belum ada foto yang dipilih"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Small"
-                        android:textColor="@android:color/darker_gray"/>
-
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Cabang LIDO Terdekat"
+                android:layout_marginBottom="24dp"> <AutoCompleteTextView
+                android:id="@+id/tv_lido_location"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Pilih Cabang LIDO..."
+                android:inputType="none"
+                tools:listitem="@android:layout/simple_dropdown_item_1line" />
+            </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
     </ScrollView>
@@ -300,7 +324,7 @@
         android:layout_marginBottom="16dp"
         style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
         android:backgroundTint="?attr/colorSecondary"
-        android:textColor="?attr/colorOnSecondary"
-        app:cornerRadius="12dp"/>
+        android:textColor="@android:color/white"
+        app:cornerRadius="12dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
